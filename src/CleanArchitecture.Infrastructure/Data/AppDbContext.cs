@@ -60,5 +60,31 @@ namespace CleanArchitecture.Infrastructure.Data
 
             return result;
         }
+
+        public override async System.Threading.Tasks.Task<int> SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default)
+        {
+            int result = await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+            // ignore events if no dispatcher provided
+            if (_dispatcher == null) return result;
+
+            // dispatch events only if save was successful
+            var entitiesWithEvents = ChangeTracker.Entries<BaseEntity>()
+                .Select(e => e.Entity)
+                .Where(e => e.Events.Any())
+                .ToArray();
+
+            foreach (var entity in entitiesWithEvents)
+            {
+                var events = entity.Events.ToArray();
+                entity.Events.Clear();
+                foreach (var domainEvent in events)
+                {
+                    _dispatcher.Dispatch(domainEvent);
+                }
+            }
+
+            return result;
+        }
     }
 }

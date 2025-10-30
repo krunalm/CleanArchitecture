@@ -29,12 +29,18 @@ namespace CleanArchitecture.Web.Api
         [HttpGet("{id:int}")]
         public IActionResult GetById(int id)
         {
-            var item = ToDoItemDTO.FromToDoItem(_repository.GetById<ToDoItem>(id));
+            var todoItem = _repository.GetById<ToDoItem>(id);
+            if (todoItem == null)
+            {
+                return NotFound();
+            }
+            var item = ToDoItemDTO.FromToDoItem(todoItem);
             return Ok(item);
         }
 
         // POST: api/ToDoItems
         [HttpPost]
+        [ValidateModel]
         public IActionResult Post([FromBody] ToDoItemDTO item)
         {
             var todoItem = new ToDoItem()
@@ -50,6 +56,10 @@ namespace CleanArchitecture.Web.Api
         public IActionResult Complete(int id)
         {
             var toDoItem = _repository.GetById<ToDoItem>(id);
+            if (toDoItem == null)
+            {
+                return NotFound();
+            }
             toDoItem.MarkComplete();
             _repository.Update(toDoItem);
 

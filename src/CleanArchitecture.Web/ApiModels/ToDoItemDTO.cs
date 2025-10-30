@@ -18,6 +18,10 @@ namespace CleanArchitecture.Web.ApiModels
 
         public static ToDoItemDTO FromToDoItem(ToDoItem item)
         {
+            if (item == null)
+            {
+                return null;
+            }
             return new ToDoItemDTO()
             {
                 Id = item.Id,
